@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<!-- Handwritten miniature of an `xctrace export` os-signpost-interval table (no real data).
+     Values are written once with an id and referenced with ref, as xctrace does. -->
+<trace-query-result>
+<node xpath='//trace-toc[1]/run[1]/data[1]/table[2]'><schema name="os-signpost-interval">
+<col><mnemonic>start</mnemonic></col><col><mnemonic>duration</mnemonic></col><col><mnemonic>layout-qualifier</mnemonic></col>
+<col><mnemonic>name</mnemonic></col><col><mnemonic>category</mnemonic></col><col><mnemonic>subsystem</mnemonic></col>
+</schema>
+<row><start-time id="1" fmt="00:00.000">1000000000</start-time><duration id="2" fmt="10 ms">10000000</duration><layout-id id="3">0</layout-id><string id="4">Detection</string><category id="5">Pipeline</category><subsystem id="6">com.jordanlee.facetag</subsystem></row>
+<row><start-time id="7">2000000000</start-time><duration id="8">20000000</duration><layout-id ref="3"/><string ref="4"/><category ref="5"/><subsystem ref="6"/></row>
+<row><start-time id="9">3000000000</start-time><duration id="10">30000000</duration><layout-id ref="3"/><string ref="4"/><category ref="5"/><subsystem ref="6"/></row>
+<row><start-time id="11">1500000000</start-time><duration id="12">60000000</duration><layout-id ref="3"/><string id="13">DisplaySend</string><category ref="5"/><subsystem ref="6"/></row>
+<row><start-time id="14">12500000000</start-time><duration id="15">240000000</duration><layout-id ref="3"/><string ref="13"/><category ref="5"/><subsystem ref="6"/></row>
+<row><start-time id="16">2500000000</start-time><duration id="17">5000000</duration><layout-id ref="3"/><string id="18">Scroll_Dragging</string><category id="19">ScrollView</category><subsystem id="20">com.apple.UIKit</subsystem></row>
+<row><start-time id="21">4000000000</start-time><sentinel/><layout-id ref="3"/><string ref="4"/><category ref="5"/><subsystem ref="6"/></row>
+</node>
+</trace-query-result>

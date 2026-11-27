@@ -1,0 +1,11 @@
+# Model conversion only (never part of the app). Python 3.11 (Homebrew python@3.11).
+# torch is pinned to coremltools 9.0's highest tested version (_TORCH_MAX_VERSION).
+coremltools==9.0
+torch==2.7.0
+onnx==1.23.2
+onnx2torch==1.5.15
+onnxruntime==1.32.0
+numpy==2.4.6
+opencv-python-headless==5.1.0.95
+pillow==13.0.0
+protobuf==7.36.2

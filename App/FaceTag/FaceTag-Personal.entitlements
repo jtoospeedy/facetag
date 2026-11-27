@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Free Personal Team build. Personal teams cannot sign Hotspot Configuration or
+	     Access Wi-Fi Information, so this file leaves them out. Without them the glasses
+	     camera stream (Wi-Fi only) fails with StreamError.deviceNotConnected; registration,
+	     Display and Motion (Bluetooth LE) still work. Switch FACETAG_SIGNING_TIER to Paid
+	     in Config/Secrets.xcconfig once the team is in the Apple Developer Program. -->
+	<!-- Enrollment data lives in this app's own keychain group only. -->
+	<key>keychain-access-groups</key>
+	<array>
+		<string>$(AppIdentifierPrefix)com.jordanlee.facetag</string>
+	</array>
+</dict>
+</plist>

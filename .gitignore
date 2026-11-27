@@ -1,0 +1,34 @@
+# Xcode
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.xcscmblueprint
+.swiftpm/
+.build/
+
+# Secrets (MetaAppID / ClientToken)
+Config/Secrets.xcconfig
+
+# Private face fixtures — never commit
+Tests/Fixtures/Private
+
+# Model conversion
+tools/model-conversion/.venv/
+tools/model-conversion/weights/
+tools/model-conversion/*.onnx
+
+# Instruments
+*.trace
+
+# macOS
+.DS_Store
+
+# Agent worktrees
+.claude/worktrees/
+
+# Python bytecode (tools/latency)
+__pycache__/
+
+# InsightFace model weights (non-commercial license): generate locally, never commit
+Sources/FacePipelineKit/Model/MobileFaceNet.mlpackage/

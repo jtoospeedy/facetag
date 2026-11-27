@@ -1,0 +1,332 @@
+# FaceTag — XcodeGen spec. This file is the source of truth; FaceTag.xcodeproj is generated
+# from it (and committed so a fresh clone builds with plain xcodebuild). After editing:
+#   xcodegen generate
+name: FaceTag
+
+options:
+  bundleIdPrefix: com.jordanlee.facetag
+  deploymentTarget:
+    iOS: "17.2"
+  createIntermediateGroups: true
+  groupSortPosition: top
+  generateEmptyDirectories: false
+
+configFiles:
+  Debug: Config/Base.xcconfig
+  Release: Config/Base.xcconfig
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    IPHONEOS_DEPLOYMENT_TARGET: "17.2"
+    TARGETED_DEVICE_FAMILY: "1"
+    DEVELOPMENT_TEAM: 5DJALF3W7A
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    SWIFT_EMIT_LOC_STRINGS: NO
+
+packages:
+  MetaWearablesDAT:
+    url: https://github.com/meta/meta-wearables-dat-ios
+    exactVersion: 1.1.0
+
+# Shared settings for the module frameworks.
+targetTemplates:
+  FaceTagModule:
+    type: framework
+    platform: iOS
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.jordanlee.facetag.${target_name}
+        DEFINES_MODULE: YES
+        SKIP_INSTALL: YES
+        BUILD_LIBRARY_FOR_DISTRIBUTION: NO
+        CODE_SIGN_IDENTITY: ""
+        CODE_SIGNING_REQUIRED: NO
+  FaceTagModuleTests:
+    type: bundle.unit-test
+    platform: iOS
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.jordanlee.facetag.${target_name}
+
+targets:
+  # MARK: - Modules (boundaries are enforced by the compiler; see DECISIONS.md)
+
+  FaceTagCore:
+    templates: [FaceTagModule]
+    sources: [Sources/FaceTagCore]
+
+  LatencyKit:
+    templates: [FaceTagModule]
+    sources: [Sources/LatencyKit]
+    dependencies:
+      - target: FaceTagCore
+        embed: false
+
+  FacePipelineKit:
+    templates: [FaceTagModule]
+    sources: [Sources/FacePipelineKit]
+    dependencies:
+      - target: FaceTagCore
+        embed: false
+      - target: LatencyKit
+        embed: false
+      - sdk: Vision.framework
+      - sdk: CoreML.framework
+
+  EnrollmentKit:
+    templates: [FaceTagModule]
+    sources: [Sources/EnrollmentKit]
+    dependencies:
+      - target: FaceTagCore
+        embed: false
+      - sdk: Security.framework
+      - sdk: LocalAuthentication.framework
+
+  DATIntegration:
+    templates: [FaceTagModule]
+    sources: [Sources/DATIntegration]
+    dependencies:
+      - target: FaceTagCore
+        embed: false
+      - package: MetaWearablesDAT
+        product: MWDATCore
+      - package: MetaWearablesDAT
+        product: MWDATCamera
+      - package: MetaWearablesDAT
+        product: MWDATMotion
+      - package: MetaWearablesDAT
+        product: MWDATDisplay
+      - package: MetaWearablesDAT
+        product: MWDATMockDevice
+
+  # The iPhone camera as a FrameSource (owner's option 2; default on the Personal tier).
+  # No MWDAT imports.
+  PhoneCamera:
+    templates: [FaceTagModule]
+    sources: [Sources/PhoneCamera]
+    dependencies:
+      - target: FaceTagCore
+        embed: false
+      - sdk: AVFoundation.framework
+
+  OverlayKit:
+    templates: [FaceTagModule]
+    sources: [Sources/OverlayKit]
+    dependencies:
+      - target: FaceTagCore
+        embed: false
+      - target: LatencyKit
+        embed: false
+      - package: MetaWearablesDAT
+        product: MWDATDisplay
+
+  # MARK: - App
+
+  FaceTag:
+    type: application
+    platform: iOS
+    sources:
+      - path: App/FaceTag
+        excludes:
+          - Info.plist
+          - "*.entitlements"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jordanlee.facetag
+        PRODUCT_NAME: FaceTag
+        INFOPLIST_FILE: App/FaceTag/Info.plist
+        # Info.plist is preprocessed for the Bluetooth Classic experiment. -traditional keeps
+        # "//" in URL strings (facetag://) from being read as a comment.
+        INFOPLIST_PREPROCESS: YES
+        INFOPLIST_PREPROCESSOR_DEFINITIONS: "FACETAG_LINK_$(FACETAG_BT_CLASSIC)_$(FACETAG_SIGNING_TIER)=1"
+        INFOPLIST_OTHER_PREPROCESSOR_FLAGS: -traditional
+        CODE_SIGN_ENTITLEMENTS: "App/FaceTag/FaceTag-$(FACETAG_SIGNING_TIER).entitlements"
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks"
+    dependencies:
+      - target: FaceTagCore
+      - target: LatencyKit
+      - target: FacePipelineKit
+      - target: EnrollmentKit
+      - target: DATIntegration
+      - target: PhoneCamera
+      - target: OverlayKit
+      # The app links (and therefore embeds) the dynamic DAT XCFrameworks that the
+      # modules use; framework targets do not embed their own dependencies.
+      - package: MetaWearablesDAT
+        product: MWDATCore
+      - package: MetaWearablesDAT
+        product: MWDATCamera
+      - package: MetaWearablesDAT
+        product: MWDATMotion
+      - package: MetaWearablesDAT
+        product: MWDATDisplay
+      - package: MetaWearablesDAT
+        product: MWDATMockDevice
+
+  # MARK: - Tests (Swift Testing)
+
+  FaceTagCoreTests:
+    templates: [FaceTagModuleTests]
+    sources: [Tests/FaceTagCoreTests]
+    dependencies:
+      - target: FaceTag
+      - target: FaceTagCore
+        embed: false
+    settings:
+      base:
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/FaceTag.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FaceTag"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+
+  LatencyKitTests:
+    templates: [FaceTagModuleTests]
+    sources: [Tests/LatencyKitTests]
+    dependencies:
+      - target: FaceTag
+      - target: FaceTagCore
+        embed: false
+      - target: LatencyKit
+        embed: false
+    settings:
+      base:
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/FaceTag.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FaceTag"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+
+  # App-hosted so it can also run natively on an Apple-silicon Mac ("My Mac (Designed for
+  # iPad)"), which does not support hostless unit tests. The iOS Simulator's Vision
+  # landmark detector is broken (see DECISIONS.md), so real-face tests need the Mac or a
+  # device. The private face photos are copied into this test bundle only (never the app,
+  # Phase 0 answer 28). The folder is gitignored and optional, so a fresh clone builds.
+  FacePipelineKitTests:
+    templates: [FaceTagModuleTests]
+    sources:
+      - Tests/FacePipelineKitTests
+      - path: Tests/Fixtures/Private
+        type: folder
+        buildPhase: resources
+        optional: true
+    dependencies:
+      - target: FaceTag
+      - target: FaceTagCore
+        embed: false
+      - target: LatencyKit
+        embed: false
+      - target: FacePipelineKit
+        embed: false
+      # Photo-import enrollment tests drive EnrollmentFlow, as the app does.
+      - target: EnrollmentKit
+        embed: false
+      # The Gate 4 end-to-end test drives FacePipeline.run → OverlayController →
+      # DisplayRenderer on real faces, and needs the fixtures bundled here.
+      - target: OverlayKit
+        embed: false
+      - package: MetaWearablesDAT
+        product: MWDATDisplay
+        embed: false
+    settings:
+      base:
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/FaceTag.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FaceTag"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+
+  OverlayKitTests:
+    templates: [FaceTagModuleTests]
+    sources: [Tests/OverlayKitTests]
+    dependencies:
+      - target: FaceTag
+      - target: FaceTagCore
+        embed: false
+      - target: LatencyKit
+        embed: false
+      - target: OverlayKit
+        embed: false
+    settings:
+      base:
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/FaceTag.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FaceTag"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+
+  # Keychain needs an entitled host app.
+  EnrollmentKitTests:
+    templates: [FaceTagModuleTests]
+    sources: [Tests/EnrollmentKitTests]
+    dependencies:
+      - target: FaceTag
+      - target: FaceTagCore
+        embed: false
+      - target: EnrollmentKit
+        embed: false
+    settings:
+      base:
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/FaceTag.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FaceTag"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+
+  # MWDAT reads the host app's Info.plist; run inside the app.
+  DATIntegrationTests:
+    templates: [FaceTagModuleTests]
+    sources: [Tests/DATIntegrationTests]
+    dependencies:
+      - target: FaceTag
+      - target: FaceTagCore
+        embed: false
+      - target: DATIntegration
+        embed: false
+      # SDK enums used directly by the error-mapping tests. Linked, not embedded: the host
+      # app already embeds these dynamic frameworks.
+      - package: MetaWearablesDAT
+        product: MWDATCore
+        embed: false
+      - package: MetaWearablesDAT
+        product: MWDATCamera
+        embed: false
+      - package: MetaWearablesDAT
+        product: MWDATMotion
+        embed: false
+      - package: MetaWearablesDAT
+        product: MWDATDisplay
+        embed: false
+    settings:
+      base:
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/FaceTag.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FaceTag"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+
+  PhoneCameraTests:
+    templates: [FaceTagModuleTests]
+    sources: [Tests/PhoneCameraTests]
+    dependencies:
+      - target: FaceTag
+      - target: FaceTagCore
+        embed: false
+      - target: PhoneCamera
+        embed: false
+    settings:
+      base:
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/FaceTag.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FaceTag"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+
+schemes:
+  FaceTag:
+    build:
+      targets:
+        FaceTag: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      gatherCoverageData: false
+      targets:
+        - FaceTagCoreTests
+        - LatencyKitTests
+        - FacePipelineKitTests
+        - EnrollmentKitTests
+        - DATIntegrationTests
+        - PhoneCameraTests
+        - OverlayKitTests
+    profile:
+      config: Release
+    archive:
+      config: Release

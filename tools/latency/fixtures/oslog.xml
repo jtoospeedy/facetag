@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<!-- Handwritten miniature of an `xctrace export` os-log table (no real data). -->
+<trace-query-result>
+<node xpath='//trace-toc[1]/run[1]/data[1]/table[5]'><schema name="os-log">
+<col><mnemonic>time</mnemonic></col><col><mnemonic>subsystem</mnemonic></col><col><mnemonic>category</mnemonic></col><col><mnemonic>message</mnemonic></col>
+</schema>
+<row><event-time id="1" fmt="00:01.000">1000</event-time><subsystem id="2">com.jordanlee.facetag</subsystem><category id="3">Live</category><message id="4" fmt="FACETAG-STATS|frame=504x896|in=100|dropped=10|detected=89|faces=5|embedded=1|sends=3|felt.endToEndBox=150/380ms">x</message></row>
+<row><event-time id="5" fmt="00:03.000">3000</event-time><subsystem ref="2"/><category ref="3"/><message id="6" fmt="FACETAG-STATS|frame=360x640|in=130|dropped=20|detected=110|faces=9|embedded=2|sends=8|felt.endToEndBox=120/300ms|felt.endToEndLabel=140/260ms">x</message></row>
+<row><event-time id="7" fmt="00:04.000">4000</event-time><subsystem id="8">com.apple.runningboard</subsystem><category id="9">monitor</category><message id="10" fmt="FACETAG-STATS|in=1|detected=0|dropped=0">x</message></row>
+<row><event-time id="11" fmt="00:05.000">5000</event-time><subsystem ref="2"/><category ref="3"/><message id="12" fmt="FACETAG-LIVE|overlay|size=360x640">x</message></row>
+</node>
+</trace-query-result>

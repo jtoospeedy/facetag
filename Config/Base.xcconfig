@@ -1,0 +1,23 @@
+// Base build settings shared by every target and configuration.
+//
+// Meta Wearables credentials. With Developer Mode enabled in the Meta AI app, a
+// MetaAppID of 0 means "no app ID" and the SDK skips attestation, so the app
+// builds and runs without real credentials. To use real values, copy
+// Secrets.example.xcconfig to Secrets.xcconfig (gitignored) and fill it in.
+META_APP_ID = 0
+CLIENT_TOKEN = placeholder
+
+// Apple signing tier: Personal (free team, default) or Paid (Apple Developer Program).
+// Personal leaves out the Hotspot Configuration and Access Wi-Fi Information
+// entitlements, which free teams cannot sign. The glasses camera stream needs them,
+// so set FACETAG_SIGNING_TIER = Paid in Secrets.xcconfig once the team is paid.
+FACETAG_SIGNING_TIER = Personal
+
+// Bluetooth Classic camera link (Personal tier only). YES adds the External Accessory
+// Info.plist entries and removes the Wi-Fi ones, so the glasses camera streams over
+// Bluetooth Classic with a free team (about 504x896, which the SDK may lower to 360x640).
+// Verified 2026-11-25 on the owner's Ray-Ban Display. NO falls back to the iPhone camera.
+FACETAG_BT_CLASSIC = YES
+
+// Optional include: missing file is not an error.
+#include? "Secrets.xcconfig"
